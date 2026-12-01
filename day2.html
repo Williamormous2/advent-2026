@@ -16,13 +16,20 @@
       background: rgba(74, 14, 23, 0.8);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 2rem;
+      padding: 1.5rem 1.25rem;
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       line-height: 1.8;
       color: #fdf2f2;
       white-space: pre-line;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    @media (min-width: 640px) {
+      .message-card {
+        padding: 2rem;
+        font-size: 1.1rem;
+      }
     }
 
     .giftwrap-section {
