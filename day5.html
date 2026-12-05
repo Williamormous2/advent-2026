@@ -5,16 +5,110 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>December 5 - Advent Calendar 🎄</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .day5-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .letter-card {
+      background: rgba(74, 14, 23, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem 1.25rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #fdf2f2;
+      white-space: pre-line;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    @media (min-width: 640px) {
+      .letter-card {
+        padding: 2rem;
+        font-size: 1.1rem;
+      }
+    }
+
+    .media-card {
+      background: rgba(74, 14, 23, 0.8);
+      border: 2px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 15px rgba(251, 191, 36, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      text-align: center;
+    }
+
+    .media-card video,
+    .media-card img {
+      width: 100%;
+      max-height: 500px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #000;
+      border: 1px solid var(--border-color);
+    }
+
+    .media-caption {
+      color: var(--accent-gold);
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin: 0;
+    }
+  </style>
 </head>
 <body>
   <div class="day-page">
     <a href="index.html" class="back-link">← Back to Calendar</a>
     <header class="day-header">
       <h1>December 5</h1>
-      <p>Day 5 surprise</p>
+      <p>Our Future Wedding Dreams 💒✨</p>
     </header>
     <main class="day-content">
-      <!-- Empty main container for Day 5 content -->
+      <div class="day5-container">
+        <div class="letter-card">Hiiii savi,
+Today big day!!! 
+Today is the wedding you're attending I thinkkk if im not wrong...
+So i wanted to write this letter to you because i want to marry you one day. Today i want you to think about us. I know you always do cutie.
+But today i want you to know that its gonna be us one day. Getting married. On the stage in front of our families. having our first kiss after marriage.
+Remember how we practiced that kiss. I want us to do that on the big day.</div>
+
+        <!-- Embedded Video from assets/day5.mp4 -->
+        <div class="media-card">
+          <video controls preload="metadata">
+            <source src="assets/day5.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+
+        <div class="letter-card">I want our wedding to be beautiful. I want to have the best food, the best photographers, the best music. I personally want it to be sort of small because i dont like inviting people i dont know or gaf about. but like our families might object. But i want us to have the European church wedding we always dream of. Our photo album is going to be bomb.com
+...
+pls tell me i used that right.
+
+You are going to have the best more beautiful wedding dress that every single woman on that day wishes they had. You're gonna look more beautiful and gorgeous on that day than you already do.
+I cant wait for that day not only because its us getting married but its also the day that we truly become ONE IN GOD. ONE. 
+We are going to tie the knot and never let it loose.
+We are going to basically be adding extra padlocks to the phonebooth lols.
+
+Anyways with that said, i hope you have an amazing day today at the wedding. It's going to be so fun and you're going to be partying and dancing and all and i just wish i could attend it with you. HAVE FUNNNNN 😘
+
+Love,
+Willus</div>
+
+        <!-- Embedded Photo from assets/day5.jpg -->
+        <div class="media-card">
+          <p class="media-caption">We're gonna be highschool sweethearts 🥹</p>
+          <img src="assets/day5.jpg" alt="Special photo for Day 5" loading="lazy">
+        </div>
+      </div>
     </main>
   </div>
 </body>
