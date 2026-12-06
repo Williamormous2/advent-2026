@@ -5,17 +5,427 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>December 7 - Advent Calendar 🎄</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .day7-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .mood-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .mood-btn {
+      background: rgba(74, 14, 23, 0.9);
+      border: 2px solid var(--accent-gold);
+      color: #fdf2f2;
+      padding: 1rem 1.25rem;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+      text-align: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    .mood-btn:hover {
+      transform: translateY(-3px);
+      background: rgba(94, 19, 32, 0.95);
+      box-shadow: 0 6px 15px rgba(251, 191, 36, 0.3);
+    }
+
+    .mood-btn.active {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #f59e0b 100%);
+      color: #3b0a0a;
+      border-color: #fde047;
+      box-shadow: 0 6px 15px rgba(251, 191, 36, 0.4);
+    }
+
+    /* Fixed width and consistent box model to prevent any width reflows or layout shifts */
+    .mood-content-wrapper {
+      position: relative;
+      width: 100%;
+      background: rgba(74, 14, 23, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      padding: 2.5rem 2rem;
+      box-sizing: border-box;
+    }
+
+    .mood-placeholder {
+      text-align: center;
+      color: #fca5a5;
+      font-size: 1.15rem;
+      font-style: italic;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 300px;
+      margin: 0;
+    }
+
+    .mood-content {
+      display: none;
+      color: #fdf2f2;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      white-space: pre-line;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .mood-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mission-box {
+      background: rgba(40, 5, 10, 0.95);
+      border: 2px dashed var(--accent-gold);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+
+    .mission-btn {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #f59e0b 100%);
+      color: #3b0a0a;
+      border: none;
+      border-radius: 50px;
+      padding: 0.8rem 2rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-top: 1rem;
+    }
+
+    .mission-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(251, 191, 36, 0.4);
+    }
+
+    .mission-display {
+      margin-top: 1rem;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #fde047;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Audio player */
+    .audio-card {
+      background: rgba(40, 5, 10, 0.95);
+      border: 2px solid var(--accent-gold);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .audio-player-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(31, 4, 8, 0.8);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+    }
+
+    .play-btn {
+      background: var(--accent-gold);
+      color: #3b0a0a;
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: transform 0.2s, background-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.05);
+      background: #fde047;
+    }
+
+    .audio-progress-container {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .progress-bar {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #6b1d28;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .progress-bar::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .progress-bar::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .time-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #fca5a5;
+    }
+  </style>
 </head>
 <body>
   <div class="day-page">
     <a href="index.html" class="back-link">← Back to Calendar</a>
     <header class="day-header">
       <h1>December 7</h1>
-      <p>Day 7 surprise</p>
+      <p>Open When... Letters 💌✨</p>
     </header>
     <main class="day-content">
-      <!-- Empty main container for Day 7 content -->
+      <div class="day7-container">
+        <p style="text-align: center; color: #fca5a5; margin: 0; font-size: 1.05rem;">Choose how you're feeling right now, my love:</p>
+        
+        <div class="mood-selector">
+          <button class="mood-btn" data-target="mood-sad">Open when feeling sadge</button>
+          <button class="mood-btn" data-target="mood-missing">Open when missing me</button>
+          <button class="mood-btn" data-target="mood-lonely">Open when lonely</button>
+          <button class="mood-btn" data-target="mood-bored">Open when bored</button>
+          <button class="mood-btn" data-target="mood-excited">Open when exciteddd</button>
+          <button class="mood-btn" data-target="mood-stressed">Open when stresseddd</button>
+        </div>
+
+        <div class="mood-content-wrapper">
+          <p id="moodPlaceholder" class="mood-placeholder">👆 Tap any of the buttons above to open a letter, my love. ❤️</p>
+
+          <!-- 1. Open when feeling sadge -->
+          <div id="mood-sad" class="mood-content">
+            <p>aw :(
+why sadddd
+babes whatever happened i'm sure its going to be okayyy. You are strong and you are beautiful and you are the best.
+I wish i could be with you and give you the warmest hug right now. Even if its something between us and we're mad at eachother. we cannot refuse a hugg. 
+I would be giving you soo many forehead kissy right now. With cuddles and a massage.
+I would give you the best princess treatment ever because you're my baby. 
+
+I hope that you'll eventually tell me why you feeling saddd BUT it doesn't have to be right now yk. I know i can be a pain sometimes asking you so many questions but thats just my concern for you.
+
+I'm here for you my love. My arms are open wide and my shoulder is there for you to cry on. 
+
+I will lift you up like you were never sad.
+
+But if you're reading this and i'm not around at the moment for whatever reason, i need you to tell yourself these three things:
+"I AM STRONG"
+"I AM BEAUTIFUL"
+"I'VE GOT THIS"
+because you do got this. I love you.</p>
+          </div>
+
+          <!-- 2. Open when missing me -->
+          <div id="mood-missing" class="mood-content">
+            <p>aww savi baby,
+i miss you so so so so so so so so much.
+I've been thinking about you everyday of my life since I've met you.
+Even when you're in front of me, i miss you when i blink
+When i listen to love songs, i think about you and miss you
+When i watch anything without you, i miss you so much.
+When i eat something i know you love, i miss you
+When i eat something regardless of whether you'd love it, i still miss you.
+i miss you :(</p>
+          </div>
+
+          <!-- 3. Open when lonely -->
+          <div id="mood-lonely" class="mood-content">
+            <p>No matter how far we are from eachother, just know that you are not alone savu
+I am with you always and God is with you always.
+I am always here to listen to you and how your day is going and basically everything going on in your cutie little head.
+No matter how boring or repetitive things are, i always want you to talk to me about it because well, what else am i here forrr.</p>
+          </div>
+
+          <!-- 4. Open when bored -->
+          <div id="mood-bored" class="mood-content">
+            <p>AGENT SAVIA, YOUR MISSION, SHOULD YOU CHOOSE TO ACCEPT IT:</p>
+            
+            <div class="mission-box">
+              <button id="missionBtn" class="mission-btn">✨ Click to Reveal Mission ✨</button>
+              <div id="missionDisplay" class="mission-display">Tap the button above to receive your secret mission! 🕵️‍♀️</div>
+            </div>
+          </div>
+
+          <!-- 5. Open when exciteddd -->
+          <div id="mood-excited" class="mood-content">
+            <p>WOOOHOOOOOOO
+IDK WHAT WE'RE EXCITED ABOUT BUT I KNOW THAT YOU ARE AND THAT MEANS I AM TOOO.
+TELL ME WHAT WE'RE EXCITED ABOUT AND SAY IT IN ALL CAPS.
+I LOVE YOUU AND YOU DESERVE EVERYTHING EXCITING COMING YOUR WAY IN LIFE
+I HOPE I EXCITE YOU AS MUCH AS THIS DOES
+ITS PARTAY TIMEEEE SO LETS POP SOME CHAMPAGNE AND DANCE AND PARTAYY TOGETHERRRR JUST YOU AND MEEEE
+WOOHOOOOOOO</p>
+          </div>
+
+          <!-- 6. Open when stresseddd -->
+          <div id="mood-stressed" class="mood-content">
+            <p>Take a deep breath, my love. Listen to this voice note whenever you feel overwhelmed:</p>
+            
+            <div class="audio-card">
+              <audio id="voiceNote" src="assets/day7.m4a" preload="metadata"></audio>
+              <div class="audio-player-container">
+                <button id="playPauseBtn" class="play-btn" aria-label="Play">▶</button>
+                <div class="audio-progress-container">
+                  <input type="range" id="progressBar" class="progress-bar" value="0" min="0" max="100" step="0.1">
+                  <div class="time-info">
+                    <span id="currentTime">0:00</span>
+                    <span id="duration">0:00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </main>
   </div>
+
+  <script>
+    // Mood Tabs Logic
+    const moodBtns = document.querySelectorAll('.mood-btn');
+    const moodContents = document.querySelectorAll('.mood-content');
+    const moodPlaceholder = document.getElementById('moodPlaceholder');
+
+    moodBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        moodBtns.forEach(b => b.classList.remove('active'));
+        moodContents.forEach(c => c.classList.remove('active'));
+        if (moodPlaceholder) {
+          moodPlaceholder.style.display = 'none';
+        }
+
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-target');
+        document.getElementById(targetId).classList.add('active');
+      });
+    });
+
+    // Random Mission Logic for Bored mood
+    const missions = [
+      "send me the last three selfies you took of yourself that you haven't already sent me",
+      "read at least 10 pages of a book you're currently reading, if you dont feel like reading more, you may stop.",
+      "record yourself doing a dance, like proper keep the camera down and do a dance for like 30 seconds and send me",
+      "send vm of you singing for at least 20 seconds",
+      "lets have painting/drawing date"
+    ];
+
+    const missionBtn = document.getElementById('missionBtn');
+    const missionDisplay = document.getElementById('missionDisplay');
+    let lastMissionIdx = -1;
+
+    missionBtn.addEventListener('click', () => {
+      let randIdx;
+      do {
+        randIdx = Math.floor(Math.random() * missions.length);
+      } while (randIdx === lastMissionIdx && missions.length > 1);
+      lastMissionIdx = randIdx;
+
+      missionDisplay.style.opacity = '0';
+      setTimeout(() => {
+        missionDisplay.textContent = `🎯 ${missions[randIdx]}`;
+        missionDisplay.style.opacity = '1';
+      }, 150);
+    });
+    missionDisplay.style.transition = 'opacity 0.2s ease';
+
+    // Voice Note Player Logic (matching Day 1 robust implementation)
+    document.addEventListener('DOMContentLoaded', () => {
+      const audio = document.getElementById('voiceNote');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const progressBar = document.getElementById('progressBar');
+      const currentTimeEl = document.getElementById('currentTime');
+      const durationEl = document.getElementById('duration');
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+      }
+
+      audio.addEventListener('loadedmetadata', () => {
+        durationEl.textContent = formatTime(audio.duration);
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        if (audio.paused) {
+          audio.play();
+          playPauseBtn.textContent = '⏸';
+          playPauseBtn.setAttribute('aria-label', 'Pause');
+        } else {
+          audio.pause();
+          playPauseBtn.textContent = '▶';
+          playPauseBtn.setAttribute('aria-label', 'Play');
+        }
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (audio.duration) {
+          const progressPercent = (audio.currentTime / audio.duration) * 100;
+          progressBar.value = progressPercent;
+          currentTimeEl.textContent = formatTime(audio.currentTime);
+        }
+      });
+
+      progressBar.addEventListener('input', () => {
+        if (audio.duration) {
+          const seekTime = (progressBar.value / 100) * audio.duration;
+          audio.currentTime = seekTime;
+        }
+      });
+
+      audio.addEventListener('ended', () => {
+        playPauseBtn.textContent = '▶';
+        playPauseBtn.setAttribute('aria-label', 'Play');
+        progressBar.value = 0;
+        currentTimeEl.textContent = '0:00';
+      });
+    });
+  </script>
 </body>
 </html>

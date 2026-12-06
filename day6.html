@@ -5,16 +5,92 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>December 6 - Advent Calendar 🎄</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .day6-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .message-card {
+      background: rgba(74, 14, 23, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem 1.25rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #fdf2f2;
+      white-space: pre-line;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    @media (min-width: 640px) {
+      .message-card {
+        padding: 2rem;
+        font-size: 1.1rem;
+      }
+    }
+
+    .prayer-card {
+      background: rgba(74, 14, 23, 0.9);
+      border: 2px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), 0 0 15px rgba(251, 191, 36, 0.2);
+      color: #fdf2f2;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      white-space: pre-line;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      position: relative;
+    }
+
+    .prayer-card::before {
+      content: "✝️";
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 1.3rem;
+    }
+  </style>
 </head>
 <body>
   <div class="day-page">
     <a href="index.html" class="back-link">← Back to Calendar</a>
     <header class="day-header">
       <h1>December 6</h1>
-      <p>Day 6 surprise</p>
+      <p>Sunday Prayer 🙏</p>
     </header>
     <main class="day-content">
-      <!-- Empty main container for Day 6 content -->
+      <div class="day6-container">
+        <div class="message-card">Today is prayer dayyy cuz SUNDAYYY
+Today is the day of GOD.
+It's also my sister's birthday so you can wish her
+
+This is i think the second sunday of advent but like the first one of December.
+I think in church they light the second candle?
+Anyways i will be saying this prayer today so i think you should toooo:</div>
+
+        <div class="prayer-card">Dear God,
+Thank You for this day and giving me this opportunity to talk to you.
+I am truly grateful for the beautiful family that you have gifted me.
+I am truly grateful for the food, water and shelter that you have given ME out of sooo many other human beings on the planet.
+[list out any other things you're grateful for]
+I am forever in your debt my God.
+I pray to you that you may grant me your holy spirit's wisdom and grace.
+And this being the first sunday of the month of Christmas, help me to prepare and make way for
+the coming of your son, Jesus Christ.
+[anything else you wanna say, speak your heart out]
+AMEN</div>
+
+        <div class="message-card">Thank you for saying this prayer with me. One day we will be under the same roof saying prayers and teaching
+our kids this way of life and bringing our family closer to God.
+And i simply can't wait for that day.
+I love youuu 💖</div>
+      </div>
     </main>
   </div>
 </body>
