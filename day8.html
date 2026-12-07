@@ -5,17 +5,549 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>December 8 - Advent Calendar 🎄</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .wordle-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 500px;
+      margin: 0 auto;
+      gap: 1.5rem;
+    }
+
+    /* Toast notification */
+    .wordle-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: var(--accent-gold);
+      color: #3b0a0a;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      z-index: 1000;
+    }
+
+    .wordle-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 6x6 Grid */
+    .wordle-grid {
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .wordle-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .wordle-tile {
+      width: 48px;
+      height: 48px;
+      border: 2px solid #6b1d28;
+      background: rgba(74, 14, 23, 0.6);
+      color: #fdf2f2;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      text-transform: uppercase;
+      user-select: none;
+      transition: transform 0.2s, background-color 0.4s, border-color 0.4s;
+    }
+
+    @media (max-width: 450px) {
+      .wordle-tile {
+        width: 42px;
+        height: 42px;
+        font-size: 1.3rem;
+      }
+    }
+
+    .wordle-tile.pop {
+      transform: scale(1.1);
+    }
+
+    .wordle-row.shake {
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    /* Tile Evaluation Colors */
+    .wordle-tile.correct {
+      background: #15803d; /* Green */
+      border-color: #22c55e;
+      color: #fff;
+    }
+
+    .wordle-tile.present {
+      background: #b45309; /* Yellow / Gold */
+      border-color: var(--accent-gold);
+      color: #fff;
+    }
+
+    .wordle-tile.absent {
+      background: #2d070c; /* Dark Gray / Muted Maroon */
+      border-color: #4a0e17;
+      color: #9ca3af;
+    }
+
+    /* Keyboard Layout - Optimized for 10 keys in top row */
+    .wordle-keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .keyboard-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .key {
+      background: #5c141f;
+      border: 1px solid #7c2d3c;
+      color: #fdf2f2;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0;
+      height: 48px;
+      flex: 1;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      user-select: none;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    @media (max-width: 450px) {
+      .key {
+        font-size: 0.75rem;
+        height: 42px;
+      }
+    }
+
+    .key.wide {
+      flex: 1.5;
+      font-size: 0.75rem;
+    }
+
+    .key:hover {
+      background: #7c2d3c;
+    }
+
+    .key:active {
+      transform: scale(0.95);
+    }
+
+    .key.correct {
+      background: #15803d !important;
+      border-color: #22c55e !important;
+    }
+
+    .key.present {
+      background: #b45309 !important;
+      border-color: var(--accent-gold) !important;
+    }
+
+    .key.absent {
+      background: #1f0508 !important;
+      border-color: #2d070c !important;
+      color: #6b7280 !important;
+    }
+
+    /* Modal */
+    .wordle-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 2000;
+      padding: 1rem;
+    }
+
+    .wordle-modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .wordle-modal {
+      background: rgba(74, 14, 23, 0.98);
+      border: 2px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+
+    .wordle-modal-overlay.show .wordle-modal {
+      transform: scale(1);
+    }
+
+    .wordle-modal h2 {
+      color: var(--accent-gold);
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+
+    .wordle-modal p {
+      color: #fdf2f2;
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .modal-btn {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #f59e0b 100%);
+      color: #3b0a0a;
+      border: none;
+      border-radius: 50px;
+      padding: 0.75rem 1.75rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .modal-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(251, 191, 36, 0.4);
+    }
+  </style>
 </head>
 <body>
   <div class="day-page">
     <a href="index.html" class="back-link">← Back to Calendar</a>
     <header class="day-header">
       <h1>December 8</h1>
-      <p>Day 8 surprise</p>
+      <p>WORDLE TIMEEE 💚</p>
     </header>
     <main class="day-content">
-      <!-- Empty main container for Day 8 content -->
+      <div id="toast" class="wordle-toast"></div>
+
+      <div class="wordle-container">
+        <div id="grid" class="wordle-grid"></div>
+
+        <div class="wordle-keyboard">
+          <div class="keyboard-row">
+            <button class="key" data-key="Q">Q</button>
+            <button class="key" data-key="W">W</button>
+            <button class="key" data-key="E">E</button>
+            <button class="key" data-key="R">R</button>
+            <button class="key" data-key="T">T</button>
+            <button class="key" data-key="Y">Y</button>
+            <button class="key" data-key="U">U</button>
+            <button class="key" data-key="I">I</button>
+            <button class="key" data-key="O">O</button>
+            <button class="key" data-key="P">P</button>
+          </div>
+          <div class="keyboard-row">
+            <button class="key" data-key="A">A</button>
+            <button class="key" data-key="S">S</button>
+            <button class="key" data-key="D">D</button>
+            <button class="key" data-key="F">F</button>
+            <button class="key" data-key="G">G</button>
+            <button class="key" data-key="H">H</button>
+            <button class="key" data-key="J">J</button>
+            <button class="key" data-key="K">K</button>
+            <button class="key" data-key="L">L</button>
+          </div>
+          <div class="keyboard-row">
+            <button class="key wide" data-key="ENTER">Enter</button>
+            <button class="key" data-key="Z">Z</button>
+            <button class="key" data-key="X">X</button>
+            <button class="key" data-key="C">C</button>
+            <button class="key" data-key="V">V</button>
+            <button class="key" data-key="B">B</button>
+            <button class="key" data-key="N">N</button>
+            <button class="key" data-key="M">M</button>
+            <button class="key wide" data-key="BACK">⌫</button>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="wordle-modal-overlay">
+    <div class="wordle-modal">
+      <h2 id="modalTitle"></h2>
+      <p id="modalMessage"></p>
+      <button id="modalActionBtn" class="modal-action-btn modal-btn">Copy Result</button>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_WORD = "CUDDLE";
+    const WORD_LENGTH = 6;
+    const MAX_GUESSES = 6;
+
+    let guesses = Array(MAX_GUESSES).fill("");
+    let currentGuessIndex = 0;
+    let isGameOver = false;
+    let evaluatedRows = []; // store results for share
+
+    const gridEl = document.getElementById('grid');
+    const toastEl = document.getElementById('toast');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMessage = document.getElementById('modalMessage');
+    const modalActionBtn = document.getElementById('modalActionBtn');
+
+    // Initialize Grid UI
+    function initGrid() {
+      gridEl.innerHTML = "";
+      for (let r = 0; r < MAX_GUESSES; r++) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'wordle-row';
+        rowEl.id = `row-${r}`;
+        for (let c = 0; c < WORD_LENGTH; c++) {
+          const tileEl = document.createElement('div');
+          tileEl.className = 'wordle-tile';
+          tileEl.id = `tile-${r}-${c}`;
+          rowEl.appendChild(tileEl);
+        }
+        gridEl.appendChild(rowEl);
+      }
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2000);
+    }
+
+    function updateGrid() {
+      const currentWord = guesses[currentGuessIndex];
+      for (let c = 0; c < WORD_LENGTH; c++) {
+        const tileEl = document.getElementById(`tile-${currentGuessIndex}-${c}`);
+        tileEl.textContent = currentWord[c] || "";
+        if (currentWord[c]) {
+          tileEl.classList.add('pop');
+          setTimeout(() => tileEl.classList.remove('pop'), 200);
+        }
+      }
+    }
+
+    function handleKeyPress(letter) {
+      if (isGameOver) return;
+      const currentWord = guesses[currentGuessIndex];
+      if (currentWord.length < WORD_LENGTH) {
+        guesses[currentGuessIndex] += letter;
+        updateGrid();
+      }
+    }
+
+    function handleBackSpace() {
+      if (isGameOver) return;
+      const currentWord = guesses[currentGuessIndex];
+      if (currentWord.length > 0) {
+        guesses[currentGuessIndex] = currentWord.slice(0, -1);
+        updateGrid();
+      }
+    }
+
+    function handleEnter() {
+      if (isGameOver) return;
+      const currentWord = guesses[currentGuessIndex];
+
+      if (currentWord.length < WORD_LENGTH) {
+        const rowEl = document.getElementById(`row-${currentGuessIndex}`);
+        rowEl.classList.add('shake');
+        setTimeout(() => rowEl.classList.remove('shake'), 400);
+        showToast("Not enough letters");
+        return;
+      }
+
+      // Evaluate guess with accurate two-pass check
+      const evaluation = evaluateGuess(currentWord, TARGET_WORD);
+      evaluatedRows.push(evaluation);
+
+      // Render tile colors
+      for (let c = 0; c < WORD_LENGTH; c++) {
+        const tileEl = document.getElementById(`tile-${currentGuessIndex}-${c}`);
+        tileEl.classList.add(evaluation[c]);
+      }
+
+      // Update keyboard colors
+      updateKeyboardColors(currentWord, evaluation);
+
+      // Check win condition
+      if (currentWord === TARGET_WORD) {
+        isGameOver = true;
+        setTimeout(() => {
+          showModal(true);
+        }, 500);
+        return;
+      }
+
+      // Check loss condition
+      currentGuessIndex++;
+      if (currentGuessIndex >= MAX_GUESSES) {
+        isGameOver = true;
+        setTimeout(() => {
+          showModal(false);
+        }, 500);
+      }
+    }
+
+    function evaluateGuess(guess, target) {
+      const result = Array(WORD_LENGTH).fill('absent');
+      const targetChars = target.split('');
+      const guessChars = guess.split('');
+
+      // First pass: exact matches (Green)
+      for (let i = 0; i < WORD_LENGTH; i++) {
+        if (guessChars[i] === targetChars[i]) {
+          result[i] = 'correct';
+          targetChars[i] = null; // consume
+          guessChars[i] = null;  // consume
+        }
+      }
+
+      // Second pass: present matches (Yellow/Gold)
+      for (let i = 0; i < WORD_LENGTH; i++) {
+        if (guessChars[i] !== null) {
+          const targetIndex = targetChars.indexOf(guessChars[i]);
+          if (targetIndex !== -1) {
+            result[i] = 'present';
+            targetChars[targetIndex] = null; // consume
+          }
+        }
+      }
+
+      return result;
+    }
+
+    function updateKeyboardColors(word, evaluation) {
+      for (let i = 0; i < WORD_LENGTH; i++) {
+        const letter = word[i];
+        const status = evaluation[i]; // 'correct', 'present', 'absent'
+        const keyBtn = document.querySelector(`.key[data-key="${letter}"]`);
+        if (!keyBtn) continue;
+
+        if (status === 'correct') {
+          keyBtn.classList.remove('present', 'absent');
+          keyBtn.classList.add('correct');
+        } else if (status === 'present' && !keyBtn.classList.contains('correct')) {
+          keyBtn.classList.remove('absent');
+          keyBtn.classList.add('present');
+        } else if (status === 'absent' && !keyBtn.classList.contains('correct') && !keyBtn.classList.contains('present')) {
+          keyBtn.classList.add('absent');
+        }
+      }
+    }
+
+    function showModal(isWin) {
+      if (isWin) {
+        modalTitle.textContent = "You Winnnn! 🎉";
+        modalMessage.textContent = `You guessed the secret word CUDDLE in ${currentGuessIndex + 1} / ${MAX_GUESSES} tries! ❤️`;
+      } else {
+        modalTitle.textContent = "Game Over";
+        modalMessage.textContent = `The secret word was ${TARGET_WORD}. Better luck next time dude ❤️`;
+      }
+      modalOverlay.classList.add('show');
+    }
+
+    // Modal backdrop click to dismiss
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) {
+        modalOverlay.classList.remove('show');
+      }
+    });
+
+    const modalBox = document.querySelector('.wordle-modal');
+    modalBox.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    modalActionBtn.addEventListener('click', () => {
+      // Copy emoji grid to clipboard
+      const emojiMap = {
+        'correct': '🟩',
+        'present': '🟨',
+        'absent': '⬛'
+      };
+      const shareText = evaluatedRows.map(row => row.map(status => emojiMap[status]).join('')).join('\n');
+      const fullText = `Willysav Wordle - Day 8 (${currentGuessIndex + 1}/${MAX_GUESSES})\n${shareText}`;
+
+      navigator.clipboard.writeText(fullText).then(() => {
+        modalActionBtn.textContent = "Copied to Clipboard! ✨";
+        setTimeout(() => {
+          modalActionBtn.textContent = "Copy Result";
+        }, 2500);
+      }).catch(() => {
+        showToast("Failed to copy result");
+      });
+    });
+
+    // Virtual Keyboard Listeners
+    document.querySelectorAll('.key').forEach(keyBtn => {
+      keyBtn.addEventListener('click', () => {
+        const keyValue = keyBtn.getAttribute('data-key');
+        if (keyValue === 'ENTER') {
+          handleEnter();
+        } else if (keyValue === 'BACK') {
+          handleBackSpace();
+        } else {
+          handleKeyPress(keyValue);
+        }
+      });
+    });
+
+    // Physical Keyboard Listeners
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        handleEnter();
+      } else if (e.key === 'Backspace') {
+        handleBackSpace();
+      } else {
+        const upper = e.key.toUpperCase();
+        if (/^[A-Z]$/.test(upper)) {
+          handleKeyPress(upper);
+        }
+      }
+    });
+
+    // Run initialization
+    initGrid();
+  </script>
 </body>
 </html>
