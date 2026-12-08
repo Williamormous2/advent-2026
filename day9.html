@@ -6,127 +6,119 @@
   <title>December 9 - Advent Calendar 🎄</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .quiz-container {
+    .wheel-wrapper {
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 2rem;
-      max-width: 650px;
+      max-width: 600px;
       margin: 0 auto;
     }
 
-    .question-card {
-      background: rgba(74, 14, 23, 0.9);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 2rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
+    .wheel-container {
+      position: relative;
+      width: 340px;
+      height: 340px;
+      max-width: 100%;
     }
 
-    .question-title {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--accent-gold);
-      margin: 0;
-      line-height: 1.5;
+    @media (min-width: 480px) {
+      .wheel-container {
+        width: 400px;
+        height: 400px;
+      }
     }
 
-    .options-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
+    /* Fixed Top Pointer */
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 32px solid var(--accent-gold);
+      z-index: 10;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5));
     }
 
-    .option-btn {
-      background: rgba(59, 10, 10, 0.8);
-      border: 2px solid rgba(251, 191, 36, 0.3);
-      color: #fdf2f2;
-      padding: 0.9rem 1.25rem;
-      border-radius: 12px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.2s ease;
-      font-family: inherit;
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(251, 191, 36, 0.2);
+      background: var(--card-bg);
     }
 
-    .option-btn:hover:not(:disabled) {
-      border-color: var(--accent-gold);
-      background: rgba(94, 19, 32, 0.95);
-      transform: translateY(-2px);
-    }
-
-    .option-btn.correct {
-      background: #15803d !important;
-      border-color: #22c55e !important;
-      color: #fff !important;
-    }
-
-    .option-btn.incorrect {
-      background: #991b1b !important;
-      border-color: #ef4444 !important;
-      color: #fff !important;
-    }
-
-    .option-btn:disabled {
-      cursor: default;
-    }
-
-    .quiz-score-card {
-      background: rgba(74, 14, 23, 0.95);
-      border: 2px solid var(--accent-gold);
-      border-radius: 16px;
-      padding: 2.5rem;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      display: none;
-      animation: fadeIn 0.5s ease forwards;
-    }
-
-    .quiz-score-card.show {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-      align-items: center;
-    }
-
-    .quiz-score-card h2 {
-      color: var(--accent-gold);
-      margin: 0;
-      font-size: 2rem;
-    }
-
-    .quiz-score-card p {
-      color: #fdf2f2;
-      font-size: 1.2rem;
-      line-height: 1.6;
-      margin: 0;
-    }
-
-    .restart-btn {
+    .spin-btn {
       background: linear-gradient(135deg, var(--accent-gold) 0%, #f59e0b 100%);
       color: #3b0a0a;
       border: none;
       border-radius: 50px;
-      padding: 0.8rem 2rem;
-      font-size: 1.1rem;
+      padding: 1rem 2.5rem;
+      font-size: 1.2rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
-      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+      font-family: inherit;
     }
 
-    .restart-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(251, 191, 36, 0.4);
+    .spin-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.6);
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .spin-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result-card {
+      background: rgba(74, 14, 23, 0.95);
+      border: 2px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 450px;
+      display: none;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .result-card.show {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .result-card h3 {
+      color: var(--accent-gold);
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .result-prize {
+      font-size: 1.25rem;
+      color: #fff;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.4;
+      background: rgba(59, 10, 10, 0.6);
+      padding: 1rem;
+      border-radius: 12px;
+      width: 100%;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
     }
   </style>
 </head>
@@ -135,149 +127,204 @@
     <a href="index.html" class="back-link">← Back to Calendar</a>
     <header class="day-header">
       <h1>December 9</h1>
-      <p>How Well Do You Know Us Quiz</p>
+      <p>Spin the Christmas Wheel! 🎡✨</p>
     </header>
     <main class="day-content">
-      <div class="quiz-container" id="quizContainer">
-        <!-- Question 1 -->
-        <div class="question-card" data-question="1">
-          <p class="question-title">1. What was the first message you ever sent me?</p>
-          <div class="options-grid">
-            <button class="option-btn" data-answer="a">hello</button>
-            <button class="option-btn" data-answer="b">hey</button>
-            <button class="option-btn" data-answer="c" data-correct="true">William</button>
-            <button class="option-btn" data-answer="d">hi</button>
-          </div>
+      <div class="wheel-wrapper">
+        <div class="wheel-container">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheelCanvas" width="500" height="500"></canvas>
         </div>
 
-        <!-- Question 2 -->
-        <div class="question-card" data-question="2">
-          <p class="question-title">2. What was I wearing during our first kiss?</p>
-          <div class="options-grid">
-            <button class="option-btn" data-answer="a">grey tank top and black shorts</button>
-            <button class="option-btn" data-answer="b">blue tank top and grey shorts</button>
-            <button class="option-btn" data-answer="c">black tank top and grey shorts</button>
-            <button class="option-btn" data-answer="d" data-correct="true">blue tank top and green shorts</button>
-          </div>
-        </div>
+        <button class="spin-btn" id="spinBtn">Spin the Wheel! 🎰</button>
 
-        <!-- Question 3 -->
-        <div class="question-card" data-question="3">
-          <p class="question-title">3. What was the first movie we watched together?</p>
-          <div class="options-grid">
-            <button class="option-btn" data-answer="a">Fight Club</button>
-            <button class="option-btn" data-answer="b">Aladdin</button>
-            <button class="option-btn" data-answer="c" data-correct="true">The Visit</button>
-            <button class="option-btn" data-answer="d">Superman</button>
-          </div>
-        </div>
-
-        <!-- Question 4 -->
-        <div class="question-card" data-question="4">
-          <p class="question-title">4. What wallet did I have when we first started talking?</p>
-          <div class="options-grid">
-            <button class="option-btn" data-answer="a">Black</button>
-            <button class="option-btn" data-answer="b">Brown</button>
-            <button class="option-btn" data-answer="c" data-correct="true">Avengers</button>
-            <button class="option-btn" data-answer="d">Spider-Man</button>
-          </div>
-        </div>
-
-        <!-- Question 5 -->
-        <div class="question-card" data-question="5">
-          <p class="question-title">5. What did I wear on February 16th 2023?</p>
-          <div class="options-grid">
-            <button class="option-btn" data-answer="a">White shirt and black cargos</button>
-            <button class="option-btn" data-answer="b" data-correct="true">black shirt and brown cargos</button>
-            <button class="option-btn" data-answer="c">black shirt and blue cargos</button>
-            <button class="option-btn" data-answer="d">White shirt and brown cargos</button>
-          </div>
-        </div>
-
-        <!-- Score Card -->
-        <div class="quiz-score-card" id="scoreCard">
-          <h2>Quiz Completed! 🎉</h2>
-          <p id="scoreText"></p>
-          <button class="restart-btn" id="restartBtn">Try Again 🔄</button>
+        <div class="result-card" id="resultCard">
+          <h3>🎉 You Won! 🎉</h3>
+          <p class="result-prize" id="resultPrize"></p>
+          <button class="spin-btn" id="spinAgainBtn" style="padding: 0.7rem 1.8rem; font-size: 1rem;">Spin Again 🔄</button>
         </div>
       </div>
     </main>
   </div>
 
   <script>
-    const questionCards = document.querySelectorAll('.question-card');
-    const scoreCard = document.getElementById('scoreCard');
-    const scoreText = document.getElementById('scoreText');
-    const restartBtn = document.getElementById('restartBtn');
+    const options = [
+      "free spicy",
+      "30 second vm of me singing",
+      "picture of me doing any pose you want me to do",
+      "any massage you like. like a proper one",
+      "a hot chocolate made by meee"
+    ];
 
-    let score = 0;
-    let answeredCount = 0;
-    const totalQuestions = questionCards.length;
+    const colors = [
+      "#5e1320", // Deep Crimson
+      "#78111f", // Rich Maroon
+      "#92400e", // Warm Gold
+      "#4a0e17", // Dark Maroon
+      "#b45309"  // Bright Gold
+    ];
 
-    questionCards.forEach(card => {
-      const optionBtns = card.querySelectorAll('.option-btn');
-      let isAnswered = false;
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const spinBtn = document.getElementById('spinBtn');
+    const spinAgainBtn = document.getElementById('spinAgainBtn');
+    const resultCard = document.getElementById('resultCard');
+    const resultPrize = document.getElementById('resultPrize');
 
-      optionBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (isAnswered) return;
-          isAnswered = true;
-          answeredCount++;
+    const numSectors = options.length;
+    const arc = (2 * Math.PI) / numSectors;
+    let currentAngle = 0; // in radians
+    let isSpinning = false;
 
-          const isCorrect = btn.hasAttribute('data-correct');
-          if (isCorrect) {
-            score++;
-            btn.classList.add('correct');
-          } else {
-            btn.classList.add('incorrect');
-            // Highlight the correct one
-            card.querySelectorAll('.option-btn').forEach(b => {
-              if (b.hasAttribute('data-correct')) {
-                b.classList.add('correct');
-              }
-            });
-          }
+    function drawWheel(angle = 0) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const center = canvas.width / 2;
+      const radius = center - 15;
 
-          // Disable all options for this question
-          optionBtns.forEach(b => b.disabled = true);
+      ctx.save();
+      ctx.translate(center, center);
+      ctx.rotate(angle);
 
-          // Check if all questions are answered
-          if (answeredCount === totalQuestions) {
-            setTimeout(showResults, 600);
-          }
-        });
-      });
-    });
+      for (let i = 0; i < numSectors; i++) {
+        const startAngle = i * arc;
+        const endAngle = (i + 1) * arc;
 
-    function showResults() {
-      let message = "";
-      if (score === totalQuestions) {
-        message = `You got ${score} / ${totalQuestions} correct! Perfect score! You know us inside and out, my love! ❤️🥰`;
-      } else if (score >= 3) {
-        message = `You got ${score} / ${totalQuestions} correct! Amazing job, baby! You remember our special moments so well! 💕`;
-      } else {
-        message = `You got ${score} / ${totalQuestions} correct! Aww cutie, let's make even more memories together ❤️`;
+        // Draw Wedge
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fbbf24'; // Gold border
+        ctx.stroke();
+
+        // Draw Text
+        ctx.save();
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fdf2f2';
+        ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
+
+        // Truncate or wrap text nicely if needed
+        let text = options[i];
+        if (text.length > 28) {
+          text = text.substring(0, 25) + '...';
+        }
+
+        ctx.fillText(text, radius - 25, 0);
+        ctx.restore();
       }
 
-      scoreText.textContent = message;
-      scoreCard.classList.add('show');
-      scoreCard.scrollIntoView({ behavior: 'smooth' });
+      // Draw Center Hub
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, 2 * Math.PI);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#4a0e17';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, 2 * Math.PI);
+      ctx.fillStyle = '#3b0a0a';
+      ctx.fill();
+
+      ctx.restore();
     }
 
-    restartBtn.addEventListener('click', () => {
-      score = 0;
-      answeredCount = 0;
-      scoreCard.classList.remove('show');
+    // Initial draw
+    drawWheel(currentAngle);
 
-      questionCards.forEach(card => {
-        const optionBtns = card.querySelectorAll('.option-btn');
-        optionBtns.forEach(b => {
-          b.disabled = false;
-          b.classList.remove('correct', 'incorrect');
-        });
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      resultCard.classList.remove('show');
+
+      // Random full rotations (3 to 5 full spins) + random extra angle
+      const minSpins = 5;
+      const maxSpins = 8;
+      const fullSpins = Math.floor(Math.random() * (maxSpins - minSpins + 1)) + minSpins;
+      const extraAngle = Math.random() * 2 * Math.PI;
+      const targetAngle = currentAngle + (fullSpins * 2 * Math.PI) + extraAngle;
+
+      const duration = 4000; // 4 seconds
+      const startTime = performance.now();
+
+      function animateSpin(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Cubic ease-out deceleration
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        currentAngle = currentAngle + (targetAngle - currentAngle) * (progress === 1 ? 1 : (easeOut - (1 - Math.pow(1 - (progress - 0.01), 3)) )); // smooth interpolation step
+        // simpler exact formula:
+        const currentProgressAngle = currentAngle + (targetAngle - currentAngle) * easeOut;
+        drawWheel(currentProgressAngle);
+
+        if (progress < 1) {
+          requestAnimationFrame(animateSpin);
+        } else {
+          currentAngle = targetAngle % (2 * Math.PI);
+          isSpinning = false;
+          spinBtn.disabled = false;
+          determineWinner(currentAngle);
+        }
+      }
+
+      requestAnimationFrame((time) => {
+        // Recalculate accurately with standard ease-out from startAngle to targetAngle
+        const startAnimAngle = currentAngle;
+        const totalDelta = (fullSpins * 2 * Math.PI) + extraAngle;
+        const animStartTime = time;
+
+        function step(now) {
+          const elapsed = now - animStartTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const easeOut = 1 - Math.pow(1 - progress, 3);
+
+          const angleNow = startAnimAngle + totalDelta * easeOut;
+          drawWheel(angleNow);
+
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            currentAngle = angleNow % (2 * Math.PI);
+            isSpinning = false;
+            spinBtn.disabled = false;
+            determineWinner(currentAngle);
+          }
+        }
+        requestAnimationFrame(step);
       });
+    }
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function determineWinner(finalAngle) {
+      // The pointer is at the top (angle = -Math.PI / 2 or 3*Pi/2 relative to canvas center)
+      // Normalize finalAngle
+      const normalizedAngle = (2 * Math.PI - (finalAngle % (2 * Math.PI))) % (2 * Math.PI);
+      const pointerOffset = (1.5 * Math.PI) % (2 * Math.PI); // top pointer angle in standard canvas coords
+      
+      // Calculate wedge index under pointer
+      let winningIndex = Math.floor(((normalizedAngle + pointerOffset) % (2 * Math.PI)) / arc) % numSectors;
+      // Adjust exact mapping
+      // Let's compute precisely: sector i spans [i*arc, (i+1)*arc]
+      const effectiveAngle = (2 * Math.PI - (finalAngle % (2 * Math.PI)) + 1.5 * Math.PI) % (2 * Math.PI);
+      winningIndex = Math.floor(effectiveAngle / arc) % numSectors;
+
+      const prize = options[winningIndex];
+      resultPrize.textContent = prize;
+      resultCard.classList.add('show');
+      resultCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    spinBtn.addEventListener('click', spinWheel);
+    spinAgainBtn.addEventListener('click', () => {
+      resultCard.classList.remove('show');
+      spinWheel();
     });
   </script>
 </body>

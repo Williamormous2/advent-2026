@@ -5,17 +5,280 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>December 10 - Advent Calendar 🎄</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .quiz-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .question-card {
+      background: rgba(74, 14, 23, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .question-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      background: rgba(59, 10, 10, 0.8);
+      border: 2px solid rgba(251, 191, 36, 0.3);
+      color: #fdf2f2;
+      padding: 0.9rem 1.25rem;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-gold);
+      background: rgba(94, 19, 32, 0.95);
+      transform: translateY(-2px);
+    }
+
+    .option-btn.correct {
+      background: #15803d !important;
+      border-color: #22c55e !important;
+      color: #fff !important;
+    }
+
+    .option-btn.incorrect {
+      background: #991b1b !important;
+      border-color: #ef4444 !important;
+      color: #fff !important;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .quiz-score-card {
+      background: rgba(74, 14, 23, 0.95);
+      border: 2px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 2.5rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      display: none;
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    .quiz-score-card.show {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .quiz-score-card h2 {
+      color: var(--accent-gold);
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .quiz-score-card p {
+      color: #fdf2f2;
+      font-size: 1.2rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .restart-btn {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #f59e0b 100%);
+      color: #3b0a0a;
+      border: none;
+      border-radius: 50px;
+      padding: 0.8rem 2rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .restart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(251, 191, 36, 0.4);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
 </head>
 <body>
   <div class="day-page">
     <a href="index.html" class="back-link">← Back to Calendar</a>
     <header class="day-header">
       <h1>December 10</h1>
-      <p>Day 10 surprise</p>
+      <p>How Well Do You Know Us Quiz</p>
     </header>
     <main class="day-content">
-      <!-- Empty main container for Day 10 content -->
+      <div class="quiz-container" id="quizContainer">
+        <!-- Question 1 -->
+        <div class="question-card" data-question="1">
+          <p class="question-title">1. What was the first message you ever sent me?</p>
+          <div class="options-grid">
+            <button class="option-btn" data-answer="a">hello</button>
+            <button class="option-btn" data-answer="b">hey</button>
+            <button class="option-btn" data-answer="c" data-correct="true">William</button>
+            <button class="option-btn" data-answer="d">hi</button>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="question-card" data-question="2">
+          <p class="question-title">2. What was I wearing during our first kiss?</p>
+          <div class="options-grid">
+            <button class="option-btn" data-answer="a">grey tank top and black shorts</button>
+            <button class="option-btn" data-answer="b">blue tank top and grey shorts</button>
+            <button class="option-btn" data-answer="c">black tank top and grey shorts</button>
+            <button class="option-btn" data-answer="d" data-correct="true">blue tank top and green shorts</button>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="question-card" data-question="3">
+          <p class="question-title">3. What was the first movie we watched together?</p>
+          <div class="options-grid">
+            <button class="option-btn" data-answer="a">Fight Club</button>
+            <button class="option-btn" data-answer="b">Aladdin</button>
+            <button class="option-btn" data-answer="c" data-correct="true">The Visit</button>
+            <button class="option-btn" data-answer="d">Superman</button>
+          </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="question-card" data-question="4">
+          <p class="question-title">4. What wallet did I have when we first started talking?</p>
+          <div class="options-grid">
+            <button class="option-btn" data-answer="a">Black</button>
+            <button class="option-btn" data-answer="b">Brown</button>
+            <button class="option-btn" data-answer="c" data-correct="true">Avengers</button>
+            <button class="option-btn" data-answer="d">Spider-Man</button>
+          </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="question-card" data-question="5">
+          <p class="question-title">5. What did I wear on February 16th 2023?</p>
+          <div class="options-grid">
+            <button class="option-btn" data-answer="a">White shirt and black cargos</button>
+            <button class="option-btn" data-answer="b" data-correct="true">black shirt and brown cargos</button>
+            <button class="option-btn" data-answer="c">black shirt and blue cargos</button>
+            <button class="option-btn" data-answer="d">White shirt and brown cargos</button>
+          </div>
+        </div>
+
+        <!-- Score Card -->
+        <div class="quiz-score-card" id="scoreCard">
+          <h2>Quiz Completed! 🎉</h2>
+          <p id="scoreText"></p>
+          <button class="restart-btn" id="restartBtn">Try Again 🔄</button>
+        </div>
+      </div>
     </main>
   </div>
+
+  <script>
+    const questionCards = document.querySelectorAll('.question-card');
+    const scoreCard = document.getElementById('scoreCard');
+    const scoreText = document.getElementById('scoreText');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let score = 0;
+    let answeredCount = 0;
+    const totalQuestions = questionCards.length;
+
+    questionCards.forEach(card => {
+      const optionBtns = card.querySelectorAll('.option-btn');
+      let isAnswered = false;
+
+      optionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (isAnswered) return;
+          isAnswered = true;
+          answeredCount++;
+
+          const isCorrect = btn.hasAttribute('data-correct');
+          if (isCorrect) {
+            score++;
+            btn.classList.add('correct');
+          } else {
+            btn.classList.add('incorrect');
+            // Highlight the correct one
+            card.querySelectorAll('.option-btn').forEach(b => {
+              if (b.hasAttribute('data-correct')) {
+                b.classList.add('correct');
+              }
+            });
+          }
+
+          // Disable all options for this question
+          optionBtns.forEach(b => b.disabled = true);
+
+          // Check if all questions are answered
+          if (answeredCount === totalQuestions) {
+            setTimeout(showResults, 600);
+          }
+        });
+      });
+    });
+
+    function showResults() {
+      let message = "";
+      if (score === totalQuestions) {
+        message = `You got ${score} / ${totalQuestions} correct! Perfect score! You know us inside and out, my love! ❤️🥰`;
+      } else if (score >= 3) {
+        message = `You got ${score} / ${totalQuestions} correct! Amazing job, baby! You remember our special moments so well! 💕`;
+      } else {
+        message = `You got ${score} / ${totalQuestions} correct! Aww cutie, let's make even more memories together ❤️`;
+      }
+
+      scoreText.textContent = message;
+      scoreCard.classList.add('show');
+      scoreCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    restartBtn.addEventListener('click', () => {
+      score = 0;
+      answeredCount = 0;
+      scoreCard.classList.remove('show');
+
+      questionCards.forEach(card => {
+        const optionBtns = card.querySelectorAll('.option-btn');
+        optionBtns.forEach(b => {
+          b.disabled = false;
+          b.classList.remove('correct', 'incorrect');
+        });
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
 </body>
 </html>
