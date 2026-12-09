@@ -5,17 +5,351 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>December 11 - Advent Calendar 🎄</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .puzzle-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .puzzle-info {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 400px;
+      color: var(--accent-gold);
+      font-weight: 700;
+      font-size: 1.1rem;
+      background: rgba(74, 14, 23, 0.8);
+      padding: 0.75rem 1.25rem;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .puzzle-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      width: 360px;
+      height: 360px;
+      max-width: 90vw;
+      max-height: 90vw;
+      background: var(--card-bg);
+      border: 3px solid var(--accent-gold);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      gap: 3px;
+      padding: 3px;
+      transition: gap 0.4s ease, padding 0.4s ease, border-color 0.4s ease;
+      touch-action: none;
+    }
+
+    .puzzle-board.won {
+      gap: 0;
+      padding: 0;
+      border-color: #22c55e;
+      box-shadow: 0 0 30px rgba(34, 197, 94, 0.5);
+    }
+
+    .puzzle-tile {
+      background-image: url('assets/day11.jpg');
+      background-size: 360px 360px;
+      background-repeat: no-repeat;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease, border 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    @media (max-width: 400px) {
+      .puzzle-tile {
+        background-size: 90vw 90vw;
+      }
+    }
+
+    .puzzle-tile.selected {
+      border: 3px solid var(--accent-gold);
+      box-shadow: 0 0 15px var(--accent-gold);
+      transform: scale(0.95);
+      z-index: 5;
+    }
+
+    .puzzle-controls {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .puzzle-btn {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #f59e0b 100%);
+      color: #3b0a0a;
+      border: none;
+      border-radius: 50px;
+      padding: 0.7rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    .puzzle-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(251, 191, 36, 0.5);
+    }
+
+    .win-banner {
+      background: rgba(21, 128, 61, 0.95);
+      border: 2px solid #22c55e;
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 400px;
+      display: none;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .win-banner.show {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .win-banner h3 {
+      color: #fef08a;
+      margin: 0;
+      font-size: 1.6rem;
+    }
+
+    /* Peek Modal */
+    .peek-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .peek-modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .peek-content {
+      background: var(--card-bg);
+      border: 3px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      max-width: 90vw;
+    }
+
+    .peek-img {
+      width: 320px;
+      height: 320px;
+      max-width: 80vw;
+      max-height: 80vw;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid var(--accent-gold);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
 </head>
 <body>
   <div class="day-page">
     <a href="index.html" class="back-link">← Back to Calendar</a>
     <header class="day-header">
       <h1>December 11</h1>
-      <p>Day 11 surprise</p>
+      <p>Our Photo Puzzle 🧩✨</p>
     </header>
     <main class="day-content">
-      <!-- Empty main container for Day 11 content -->
+      <div class="puzzle-wrapper">
+        <div class="puzzle-info">
+          <span>Moves: <span id="moveCount">0</span></span>
+          <span>Goal: Solve the 4x4 Photo</span>
+        </div>
+
+        <div class="puzzle-board" id="puzzleBoard"></div>
+
+        <div class="puzzle-controls">
+          <button class="puzzle-btn" id="shuffleBtn">Shuffle 🔀</button>
+          <button class="puzzle-btn" id="peekBtn">Peek Original 👁️</button>
+        </div>
+
+        <div class="win-banner" id="winBanner">
+          <h3>🎉 Puzzle Solved, My Love! 🎉</h3>
+          <p id="winText"></p>
+        </div>
+      </div>
     </main>
   </div>
+
+  <!-- Peek Modal -->
+  <div class="peek-modal" id="peekModal">
+    <div class="peek-content">
+      <h3 style="color: var(--accent-gold); margin: 0;">Original Photo 🖼️</h3>
+      <img src="assets/day11.jpg" alt="Original Photo" class="peek-img">
+      <p style="color: #fdf2f2; font-size: 0.9rem; margin: 0;">Release or tap anywhere to close</p>
+    </div>
+  </div>
+
+  <script>
+    const board = document.getElementById('puzzleBoard');
+    const moveCountEl = document.getElementById('moveCount');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const peekBtn = document.getElementById('peekBtn');
+    const peekModal = document.getElementById('peekModal');
+    const winBanner = document.getElementById('winBanner');
+    const winText = document.getElementById('winText');
+
+    const gridSize = 4;
+    const totalTiles = gridSize * gridSize;
+    let tiles = []; // Holds current tile original indices (0 to 15)
+    let selectedIndex = null;
+    let moves = 0;
+    let isWon = false;
+
+    // Initialize tile order
+    function initTiles() {
+      tiles = Array.from({ length: totalTiles }, (_, i) => i);
+    }
+
+    // Check if tiles are in winning order
+    function checkWin() {
+      return tiles.every((val, idx) => val === idx);
+    }
+
+    // Shuffle tiles ensuring it's not already solved and is solvable
+    function shuffleTiles() {
+      do {
+        for (let i = tiles.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+        }
+      } while (checkWin());
+    }
+
+    function renderBoard() {
+      board.innerHTML = '';
+      const boardSize = board.clientWidth || 360;
+      const tileSize = boardSize / gridSize;
+
+      tiles.forEach((originalIndex, currentIndex) => {
+        const tile = document.createElement('div');
+        tile.className = 'puzzle-tile';
+        if (currentIndex === selectedIndex) {
+          tile.classList.add('selected');
+        }
+
+        // Calculate background-position for 4x4 grid
+        const row = Math.floor(originalIndex / gridSize);
+        const col = originalIndex % gridSize;
+        const bgX = (col * 100) / (gridSize - 1);
+        const bgY = (row * 100) / (gridSize - 1);
+        tile.style.backgroundPosition = `${bgX}% ${bgY}%`;
+        tile.style.backgroundSize = `${boardSize}px ${boardSize}px`;
+
+        tile.setAttribute('data-index', currentIndex);
+
+        // Click / Tap handler
+        tile.addEventListener('click', () => {
+          if (isWon) return;
+          handleTileSelect(currentIndex);
+        });
+
+        board.appendChild(tile);
+      });
+    }
+
+    function handleTileSelect(index) {
+      if (selectedIndex === null) {
+        selectedIndex = index;
+        renderBoard();
+      } else if (selectedIndex === index) {
+        // Deselect if tapped again
+        selectedIndex = null;
+        renderBoard();
+      } else {
+        // Swap tiles
+        [tiles[selectedIndex], tiles[index]] = [tiles[index], tiles[selectedIndex]];
+        selectedIndex = null;
+        moves++;
+        moveCountEl.textContent = moves;
+        renderBoard();
+
+        if (checkWin()) {
+          triggerWin();
+        }
+      }
+    }
+
+    function triggerWin() {
+      isWon = true;
+      board.classList.add('won');
+      winText.textContent = `Amazing job, baby! You solved our puzzle in ${moves} moves! ❤️`;
+      winBanner.classList.add('show');
+      winBanner.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Shuffle Button
+    shuffleBtn.addEventListener('click', () => {
+      isWon = false;
+      board.classList.remove('won');
+      winBanner.classList.remove('show');
+      moves = 0;
+      moveCountEl.textContent = moves;
+      selectedIndex = null;
+      shuffleTiles();
+      renderBoard();
+    });
+
+    // Peek Button (Hold or Click)
+    const showPeek = () => peekModal.classList.add('show');
+    const hidePeek = () => peekModal.classList.remove('show');
+
+    peekBtn.addEventListener('mousedown', showPeek);
+    peekBtn.addEventListener('mouseup', hidePeek);
+    peekBtn.addEventListener('mouseleave', hidePeek);
+
+    peekBtn.addEventListener('touchstart', (e) => { e.preventDefault(); showPeek(); });
+    peekBtn.addEventListener('touchend', hidePeek);
+
+    peekModal.addEventListener('click', hidePeek);
+
+    // Initial setup
+    initTiles();
+    shuffleTiles();
+    renderBoard();
+
+    window.addEventListener('resize', () => {
+      renderBoard();
+    });
+  </script>
 </body>
 </html>
