@@ -5,17 +5,461 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>December 14 - Advent Calendar 🎄</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .wordle-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .wordle-board {
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .wordle-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .wordle-tile {
+      width: 48px;
+      height: 48px;
+      border: 2px solid rgba(251, 191, 36, 0.4);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(74, 14, 23, 0.6);
+      text-transform: uppercase;
+      user-select: none;
+      transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .wordle-tile.pop {
+      transform: scale(1.1);
+    }
+
+    .wordle-tile.correct {
+      background: #15803d;
+      border-color: #22c55e;
+    }
+
+    .wordle-tile.present {
+      background: #b45309;
+      border-color: #f59e0b;
+    }
+
+    .wordle-tile.absent {
+      background: #374151;
+      border-color: #4b5563;
+    }
+
+    /* Virtual Keyboard */
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 450px;
+      margin-top: 0.5rem;
+    }
+
+    .keyboard-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .key {
+      background: rgba(74, 14, 23, 0.9);
+      border: 1px solid var(--accent-gold);
+      color: #fdf2f2;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.75rem 0;
+      flex: 1;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s, transform 0.1s;
+      text-align: center;
+    }
+
+    .key:active {
+      transform: scale(0.95);
+    }
+
+    .key.wide {
+      flex: 1.5;
+      font-size: 0.8rem;
+    }
+
+    .key.correct {
+      background: #15803d !important;
+      border-color: #22c55e !important;
+    }
+
+    .key.present {
+      background: #b45309 !important;
+      border-color: #f59e0b !important;
+    }
+
+    .key.absent {
+      background: #374151 !important;
+      border-color: #4b5563 !important;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border: 3px solid var(--accent-gold);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .modal-content h3 {
+      color: var(--accent-gold);
+      font-size: 1.8rem;
+      margin: 0;
+    }
+
+    .modal-content p {
+      color: #fdf2f2;
+      font-size: 1.1rem;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .modal-btn {
+      background: linear-gradient(135deg, var(--accent-gold) 0%, #f59e0b 100%);
+      color: #3b0a0a;
+      border: none;
+      border-radius: 50px;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+      font-family: inherit;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 480px) {
+      .wordle-tile {
+        width: 42px;
+        height: 42px;
+        font-size: 1.3rem;
+      }
+      .key {
+        padding: 0.65rem 0;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="day-page">
     <a href="index.html" class="back-link">← Back to Calendar</a>
     <header class="day-header">
       <h1>December 14</h1>
-      <p>Day 14 surprise</p>
+      <p>Our Custom Wordle 🧩</p>
     </header>
     <main class="day-content">
-      <!-- Empty main container for Day 14 content -->
+      <div class="wordle-wrapper">
+        <p style="color: #fca5a5; text-align: center; margin: 0; font-size: 0.95rem;">Guess our special 6-letter word in 6 tries!</p>
+        
+        <div class="wordle-board" id="wordleBoard"></div>
+
+        <div class="keyboard" id="keyboard">
+          <div class="keyboard-row">
+            <button class="key" data-key="Q">Q</button>
+            <button class="key" data-key="W">W</button>
+            <button class="key" data-key="E">E</button>
+            <button class="key" data-key="R">R</button>
+            <button class="key" data-key="T">T</button>
+            <button class="key" data-key="Y">Y</button>
+            <button class="key" data-key="U">U</button>
+            <button class="key" data-key="I">I</button>
+            <button class="key" data-key="O">O</button>
+            <button class="key" data-key="P">P</button>
+          </div>
+          <div class="keyboard-row">
+            <button class="key" data-key="A">A</button>
+            <button class="key" data-key="S">S</button>
+            <button class="key" data-key="D">D</button>
+            <button class="key" data-key="F">F</button>
+            <button class="key" data-key="G">G</button>
+            <button class="key" data-key="H">H</button>
+            <button class="key" data-key="J">J</button>
+            <button class="key" data-key="K">K</button>
+            <button class="key" data-key="L">L</button>
+          </div>
+          <div class="keyboard-row">
+            <button class="key wide" data-key="ENTER">ENTER</button>
+            <button class="key" data-key="Z">Z</button>
+            <button class="key" data-key="X">X</button>
+            <button class="key" data-key="C">C</button>
+            <button class="key" data-key="V">V</button>
+            <button class="key" data-key="B">B</button>
+            <button class="key" data-key="N">N</button>
+            <button class="key" data-key="M">M</button>
+            <button class="key wide" data-key="BACK">⌫</button>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
+
+  <!-- Win/Loss Modal -->
+  <div class="modal" id="gameModal">
+    <div class="modal-content" id="modalContentBox">
+      <h3 id="modalTitle"></h3>
+      <p id="modalText"></p>
+      <button class="modal-btn" id="modalBtn">Play Again 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    const WORD = "DINTAI";
+    const WORD_LENGTH = 6;
+    const MAX_ROWS = 6;
+
+    let guesses = Array(MAX_ROWS).fill("");
+    let currentRow = 0;
+    let currentTile = 0;
+    let isGameOver = false;
+
+    const boardEl = document.getElementById('wordleBoard');
+    const modalEl = document.getElementById('gameModal');
+    const modalContentBox = document.getElementById('modalContentBox');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalText = document.getElementById('modalText');
+    const modalBtn = document.getElementById('modalBtn');
+    const keyboardEl = document.getElementById('keyboard');
+
+    // Build Board
+    function initBoard() {
+      boardEl.innerHTML = '';
+      for (let r = 0; r < MAX_ROWS; r++) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'wordle-row';
+        for (let c = 0; c < WORD_LENGTH; c++) {
+          const tileEl = document.createElement('div');
+          tileEl.className = 'wordle-tile';
+          tileEl.id = `tile-${r}-${c}`;
+          rowEl.appendChild(tileEl);
+        }
+        boardEl.appendChild(rowEl);
+      }
+    }
+
+    function updateBoard() {
+      const currentGuess = guesses[currentRow];
+      for (let c = 0; c < WORD_LENGTH; c++) {
+        const tileEl = document.getElementById(`tile-${currentRow}-${c}`);
+        const letter = currentGuess[c] || "";
+        tileEl.textContent = letter;
+        if (letter) {
+          tileEl.classList.add('pop');
+          setTimeout(() => tileEl.classList.remove('pop'), 150);
+        }
+      }
+    }
+
+    function handleKeyPress(key) {
+      if (isGameOver) return;
+
+      if (key === "ENTER") {
+        if (guesses[currentRow].length < WORD_LENGTH) {
+          showToast("Not enough letters");
+          return;
+        }
+        submitGuess();
+      } else if (key === "BACK") {
+        if (guesses[currentRow].length > 0) {
+          guesses[currentRow] = guesses[currentRow].slice(0, -1);
+          updateBoard();
+        }
+      } else {
+        if (guesses[currentRow].length < WORD_LENGTH) {
+          guesses[currentRow] += key;
+          updateBoard();
+        }
+      }
+    }
+
+    function submitGuess() {
+      const guess = guesses[currentRow];
+      const tileStatus = Array(WORD_LENGTH).fill("absent");
+      const solutionChars = WORD.split("");
+      const guessChars = guess.split("");
+
+      // 1st pass: check exact matches (correct)
+      for (let i = 0; i < WORD_LENGTH; i++) {
+        if (guessChars[i] === solutionChars[i]) {
+          tileStatus[i] = "correct";
+          solutionChars[i] = null;
+          guessChars[i] = null;
+        }
+      }
+
+      // 2nd pass: check partial matches (present)
+      for (let i = 0; i < WORD_LENGTH; i++) {
+        if (guessChars[i] !== null) {
+          const index = solutionChars.indexOf(guessChars[i]);
+          if (index !== -1) {
+            tileStatus[i] = "present";
+            solutionChars[index] = null;
+          } else {
+            tileStatus[i] = "absent";
+          }
+        }
+      }
+
+      // Animate tiles & update keyboard
+      for (let i = 0; i < WORD_LENGTH; i++) {
+        const tileEl = document.getElementById(`tile-${currentRow}-${i}`);
+        setTimeout(() => {
+          tileEl.classList.add(tileStatus[i]);
+          updateKeyColor(guess[i], tileStatus[i]);
+        }, i * 200);
+      }
+
+      // Check win/loss
+      if (guess === WORD) {
+        isGameOver = true;
+        setTimeout(() => {
+          showModal("🎉 You Won, My Love! 🎉", `Amazing job! You guessed our special word <b>${WORD}</b> in ${currentRow + 1} tries! ❤️`);
+        }, WORD_LENGTH * 200 + 300);
+        return;
+      }
+
+      currentRow++;
+      if (currentRow === MAX_ROWS) {
+        isGameOver = true;
+        setTimeout(() => {
+          showModal("🎄 Game Over 🎄", `The secret word was <b>${WORD}</b>. I love you endlessly anyway! ❤️`);
+        }, WORD_LENGTH * 200 + 300);
+      }
+    }
+
+    function updateKeyColor(letter, status) {
+      const keyBtn = keyboardEl.querySelector(`[data-key="${letter}"]`);
+      if (!keyBtn) return;
+      if (keyBtn.classList.contains('correct')) return;
+      if (keyBtn.classList.contains('present') && status === 'absent') return;
+      
+      keyBtn.classList.remove('correct', 'present', 'absent');
+      keyBtn.classList.add(status);
+    }
+
+    function showToast(msg) {
+      let toast = document.getElementById('toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast';
+        toast.style.cssText = "position:fixed; top:20px; left:50%; transform:translateX(-50%); background:rgba(74,14,23,0.95); border:2px solid var(--accent-gold); color:#fef08a; padding:0.6rem 1.2rem; border-radius:8px; font-weight:700; z-index:200; box-shadow:0 4px 12px rgba(0,0,0,0.5); transition:opacity 0.3s;";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      setTimeout(() => { toast.style.opacity = '0'; }, 1500);
+    }
+
+    function showModal(title, text) {
+      modalTitle.textContent = title;
+      modalText.innerHTML = text;
+      modalEl.classList.add('show');
+    }
+
+    // Event Listeners
+    keyboardEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (btn) {
+        handleKeyPress(btn.getAttribute('data-key'));
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        handleKeyPress('ENTER');
+      } else if (e.key === 'Backspace') {
+        handleKeyPress('BACK');
+      } else {
+        const upper = e.key.toUpperCase();
+        if (/^[A-Z]$/.test(upper)) {
+          handleKeyPress(upper);
+        }
+      }
+    });
+
+    modalBtn.addEventListener('click', () => {
+      modalEl.classList.remove('show');
+      resetGame();
+    });
+
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) {
+        modalEl.classList.remove('show');
+        resetGame();
+      }
+    });
+
+    function resetGame() {
+      guesses = Array(MAX_ROWS).fill("");
+      currentRow = 0;
+      currentTile = 0;
+      isGameOver = false;
+      initBoard();
+      keyboardEl.querySelectorAll('.key').forEach(k => {
+        k.classList.remove('correct', 'present', 'absent');
+      });
+    }
+
+    initBoard();
+  </script>
 </body>
 </html>
